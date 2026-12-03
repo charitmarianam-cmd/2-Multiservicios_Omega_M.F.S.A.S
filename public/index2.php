@@ -251,7 +251,6 @@ switch ($uri) {
             exit;
         }
         break;
-
     case '/venta':
     case '/ventas':
         if ($method === 'GET') {

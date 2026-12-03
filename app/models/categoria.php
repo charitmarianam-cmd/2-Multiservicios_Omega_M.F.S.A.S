@@ -16,13 +16,14 @@ class Categoria
     {
         $sql = "SELECT id, nombre, descripcion, estado FROM categorias";
         $consulta = $this->connection->query($sql);
+
         return $consulta->fetchAll();
     }
 
     public function guardar($nombre, $descripcion, $estado)
     {
         try {
-            $sql = "INSERT INTO categorias (nombre, descripcion, estado) 
+            $sql = "INSERT INTO categorias (nombre, descripcion, estado)
                     VALUES (:nombre, :descripcion, :estado)";
 
             $consulta = $this->connection->prepare($sql);
@@ -43,6 +44,7 @@ class Categoria
     {
         try {
             $sql = "SELECT * FROM categorias WHERE id = :id";
+
             $consulta = $this->connection->prepare($sql);
             $consulta->bindParam(":id", $id, PDO::PARAM_INT);
             $consulta->execute();
@@ -78,7 +80,8 @@ class Categoria
             return false;
         }
     }
-     public function eliminar($id)
+
+    public function eliminar($id)
     {
         try {
             $sql = "DELETE FROM categorias WHERE id = :id";
@@ -94,3 +97,5 @@ class Categoria
         }
     }
 }
+
+?>

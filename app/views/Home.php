@@ -20,6 +20,7 @@
     <a href="/proveedores">Proveedor</a>
     <a href="/ventas">Venta</a>
 
+
     <br><br>
 
     <h2>Crear registros</h2>
@@ -30,6 +31,7 @@
     <a href="/compras/crear">crearCompra</a>
     <a href="/proveedores/crear">crearProveedor</a>
     <a href="/ventas/crear">crearVenta</a>
+    <a href="/usuario/crear">crearUsuario</a>
 
 </body>
 

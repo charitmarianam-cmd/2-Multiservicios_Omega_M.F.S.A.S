@@ -133,25 +133,76 @@ class ProductoController
             echo "Error al eliminar el producto.";
         }
     }
+
     public function listarJson()
-{
-    header("Content-Type: application/json; charset=utf-8");
+    {
+        header("Content-Type: application/json; charset=utf-8");
 
-    $productoModel = new Producto();
+        $productoModel = new Producto();
 
-    try {
-        $productos = $productoModel->getAll();
+        try {
+            $productos = $productoModel->getAll();
 
-        echo json_encode($productos, JSON_UNESCAPED_UNICODE);
+            echo json_encode($productos, JSON_UNESCAPED_UNICODE);
 
-    } catch (PDOException $e) {
-        http_response_code(500);
+        } catch (PDOException $e) {
+            http_response_code(500);
 
-        echo json_encode(
-            ['error' => 'Error al obtener los productos'],
-            JSON_UNESCAPED_UNICODE
-        );
+            echo json_encode(
+                ['error' => 'Error al obtener los productos'],
+                JSON_UNESCAPED_UNICODE
+            );
+        }
     }
-}
+
+    public function guardarJson()
+    {
+
+        $json = file_get_contents("php://input");
+
+        $datos = json_decode($json, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
+            http_response_code(400);
+            echo "Error: el JSON enviado no es válido.";
+            return;
+        }
+
+        $nombre = trim($datos['nombre'] ?? '');
+        $precio = $datos['precio'] ?? '';
+        $cantidad = $datos['cantidad'] ?? '';
+        $categoria = trim($datos['categoria'] ?? '');
+
+        if (
+            $nombre === '' ||
+            $precio === '' ||
+            $cantidad === '' ||
+            $categoria === '' ||
+            !is_numeric($precio) ||
+            !filter_var($cantidad, FILTER_VALIDATE_INT) ||
+            (int)$cantidad < 0
+        ) {
+            http_response_code(400);
+            echo "Error: los datos enviados están incompletos o no son válidos.";
+            return;
+        }
+
+        $producto = new Producto();
+
+        $resultado = $producto->guardar(
+            $nombre,
+            $precio,
+            $cantidad,
+            $categoria
+        );
+
+        if ($resultado) {
+            header("Location: /productos", true, 303);
+            exit;
+        } else {
+            http_response_code(500);
+            echo "Error al guardar el producto.";
+        }
+    }
 }
 ?>

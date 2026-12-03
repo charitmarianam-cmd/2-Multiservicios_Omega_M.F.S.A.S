@@ -1,3 +1,4 @@
+
 <?php
 
 require_once __DIR__ . "/../models/categoria.php";
@@ -13,7 +14,7 @@ class CategoriaController
             require_once __DIR__ . "/../views/categoria/index.php";
 
         } catch (Exception $e) {
-            echo "Error en el controlador de categorías";
+            echo "Error en el controlador de categorías: " . $e->getMessage();
         }
     }
 
@@ -24,9 +25,9 @@ class CategoriaController
 
     public function guardar()
     {
-        $nombre = $_POST['nombre'];
-        $descripcion = $_POST['descripcion'];
-        $estado = $_POST['estado'];
+        $nombre = $_POST['nombre'] ?? '';
+        $descripcion = $_POST['descripcion'] ?? '';
+        $estado = $_POST['estado'] ?? '';
 
         $categoria = new Categoria();
 
@@ -62,10 +63,10 @@ class CategoriaController
 
     public function actualizar()
     {
-        $id = $_POST['id'];
-        $nombre = $_POST['nombre'];
-        $descripcion = $_POST['descripcion'];
-        $estado = $_POST['estado'];
+        $id = $_POST['id'] ?? '';
+        $nombre = $_POST['nombre'] ?? '';
+        $descripcion = $_POST['descripcion'] ?? '';
+        $estado = $_POST['estado'] ?? '';
 
         $categoria = new Categoria();
 
@@ -84,7 +85,7 @@ class CategoriaController
             echo "Error al actualizar la categoría.";
         }
     }
-    
+
     public function eliminar()
     {
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
@@ -105,6 +106,70 @@ class CategoriaController
         }
     }
 
+    public function listarJson()
+    {
+        header("Content-Type: application/json; charset=utf-8");
+
+        $categoriaModel = new Categoria();
+
+        try {
+            $categorias = $categoriaModel->getAll();
+
+            echo json_encode($categorias, JSON_UNESCAPED_UNICODE);
+
+        } catch (PDOException $e) {
+            http_response_code(500);
+
+            echo json_encode(
+                ['error' => 'Error al obtener las categorías'],
+                JSON_UNESCAPED_UNICODE
+            );
+        }
+    }
+
+    public function guardarJson()
+    {
+
+        $json = file_get_contents("php://input");
+
+        $datos = json_decode($json, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
+            http_response_code(400);
+            echo "Error: el JSON enviado no es válido.";
+            return;
+        }
+
+        $nombre = trim($datos['nombre'] ?? '');
+        $descripcion = trim($datos['descripcion'] ?? '');
+        $estado = $datos['estado'] ?? '';
+
+        if (
+            $nombre === '' ||
+            $descripcion === '' ||
+            $estado === ''
+        ) {
+            http_response_code(400);
+            echo "Error: los datos enviados están incompletos.";
+            return;
+        }
+
+        $categoria = new Categoria();
+
+        $resultado = $categoria->guardar(
+            $nombre,
+            $descripcion,
+            $estado
+        );
+
+        if ($resultado) {
+            header("Location: /categoria", true, 303);
+            exit;
+        } else {
+            http_response_code(500);
+            echo "Error al guardar la categoría.";
+        }
+    }
 }
 
 ?>

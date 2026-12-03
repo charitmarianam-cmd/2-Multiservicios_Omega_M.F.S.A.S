@@ -1,4 +1,4 @@
-<h1>Práctica PHP y JSON</h1>
+ <h1>Práctica PHP y JSON</h1>
 
 <?php
 
